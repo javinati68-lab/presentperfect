@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mr. Rocha’s English Class: Present Perfect</title>
+  <!-- Google Fonts: Inter & Playfair Display for a classic European academic feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for colorful results graphs and charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Shiny Blue Border for Name, Date, and Answer Boxes */
+    .shiny-blue {
+      border: 2px solid #2563eb;
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25), 0 0 12px rgba(59, 130, 246, 0.45);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .shiny-blue:focus, .shiny-blue:focus-within {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35), 0 0 18px rgba(59, 130, 246, 0.65);
+      outline: none;
+    }
+    .dark .shiny-blue {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3), 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+
+    /* Crossed out option styling hint */
+    option:disabled {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    /* Puzzle grid cell */
+    .puzzle-piece {
+      cursor: grab;
+      background-repeat: no-repeat;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .puzzle-piece:active {
+      cursor: grabbing;
+      transform: scale(1.03);
+      z-index: 20;
+    }
+    .puzzle-slot.drag-over {
+      outline: 3px dashed #38bdf8;
+      outline-offset: -3px;
+    }
+
+    /* Print Styles */
+    @media print {
+      @page {
+        margin: 0.6in;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #results-section {
+        display: block !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+      }
+      .section-panel:not(#results-section) {
+        display: none !important;
+      }
+      .print-break-avoid {
+        break-inside: avoid;
+      }
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+
+    /* Activity 10 Tooltip */
+    .vocab-choice-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .vocab-tooltip {
+      visibility: hidden;
+      opacity: 0;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 0;
+      z-index: 50;
+      width: 280px;
+      max-width: 82vw;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+      pointer-events: none;
+    }
+    .vocab-choice-wrap:hover .vocab-tooltip,
+    .vocab-choice-wrap:focus-within .vocab-tooltip {
+      visibility: visible;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col">
+
+  <!-- Top Sticky Header -->
+  <header class="no-print sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 via-indigo-600 to-amber-500 flex items-center justify-center text-white shadow-md shrink-0">
+          <!-- European Star Emblem SVG -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.12 6.52h6.86l-5.55 4.03 2.12 6.52L12 15.04l-5.55 4.03 2.12-6.52-5.55-4.03h6.86L12 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-tight">
+            Mr. Rocha’s English Class: Present Perfect
+          </h1>
+          <p class="text-xs text-slate-600 dark:text-slate-400">European Edition • Interactive Academic Worksheet</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Dark / Light Mode Toggle -->
+        <button id="theme-toggle" type="button" aria-label="Toggle dark and light mode"
+          class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-medium transition">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label" class="hidden sm:inline">Dark Mode</span>
+        </button>
+
+        <!-- Submit / View Results Button -->
+        <button id="header-submit-btn" type="button" onclick="showResults()"
+          class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-semibold shadow-md transition">
+          Submit &amp; Results
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3">
+      <div class="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+        <span id="progress-label">Introduction</span>
+        <span id="progress-pct">0% Completed</span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-600 via-sky-500 to-amber-400 transition-all duration-500 rounded-full" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Message Toast (Replaces alert()) -->
+    <div id="toast-box" class="no-print hidden fixed bottom-5 right-5 z-50 max-w-sm px-5 py-3 rounded-xl shadow-xl text-white font-medium text-sm transition-all"></div>
+
+    <!-- ========================================================= -->
+    <!-- INTRODUCTION SECTION                                      -->
+    <!-- ========================================================= -->
+    <section id="section-0" class="section-panel space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg overflow-hidden">
+        <!-- Image1 (Only shown in Introduction) -->
+        <div class="w-full bg-slate-200 dark:bg-slate-800">
+          <img src="Image1.jpg" alt="European Landmarks Banner - Image1"
+               onerror="this.onerror=null; this.src='https://placehold.co/1200x420/1e3a8a/f8fafc?text=Explore+Europe+%E2%80%A2+Present+Perfect+Worksheet+(Image1)';"
+               class="w-full h-auto max-h-[420px] object-contain mx-auto block" />
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="text-center max-w-3xl mx-auto space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200 text-xs font-semibold uppercase tracking-wider">
+              🇪🇺 European Academic Journey
+            </span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
+              Welcome to Mr. Rocha’s English Class
+            </h2>
+            <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg">
+              Master the <strong>Present Perfect</strong> tense, academic reading, listening, syntax, and SAT vocabulary across 12 interactive activities inspired by the beauty and heritage of Europe.
+            </p>
+          </div>
+
+          <!-- Student Name & Dropdown Calendar -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl mx-auto pt-2">
+            <div>
+              <label for="student-name" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
+                Full Name <span class="text-rose-500">*</span>
+              </label>
+              <input id="student-name" type="text" placeholder="Type your full name..."
+                class="shiny-blue w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 text-base" />
+            </div>
+            <div>
+              <label for="student-date" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
+                Select Date (Dropdown Calendar) <span class="text-rose-500">*</span>
+              </label>
+              <input id="student-date" type="date"
+                class="shiny-blue w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 text-base" />
+            </div>
+          </div>
+
+          <!-- Quick Activity Navigator -->
+          <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 text-center">
+              Jump to Any Activity
+            </h3>
+            <div id="quick-nav-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+          </div>
+
+          <div class="flex justify-center pt-2">
+            <button type="button" onclick="goToSection(1)"
+              class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold shadow-lg transition flex items-center gap-2 text-base">
+              Start Activity 1 <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ACTIVITY 1: VIDEO SUMMARY                                 -->
+    <!-- ========================================================= -->
+    <section id="section-1" class="section-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Activity 1 of 12</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Video Summary</h2>
+          </div>
+          <span id="status-act1" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Not Checked</span>
+        </div>
+
+        <p class="text-slate-700 dark:text-slate-300 text-base">
+          Watch the video. Tell Mr. Rocha about <strong>video two</strong>. Write <strong>5 sentences</strong> using the present perfect where appropriate.
+        </p>
+
+        <!-- Video1 & Video2 Side by Side, Same Size & Space -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex flex-col rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-950">
+            <div class="px-3 py-2 bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200">Video 1</div>
+            <div class="aspect-video w-full">
+              <video controls class="w-full h-full object-contain bg-black">
+                <source src="Video1.mp4" type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+            </div>
+          </div>
+          <div class="flex flex-col rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-950">
+            <div class="px-3 py-2 bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200">Video 2 (Summarize this video)</div>
+            <div class="aspect-video w-full">
+              <video controls class="w-full h-full object-contain bg-black">
+                <source src="Video2.mp4" type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+            </div>
+          </div>
+        </div>
+
+        <!-- C1 Sample Sentence -->
+        <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">C1 Sample Sentence</p>
+          <p class="italic text-slate-800 dark:text-slate-200 text-sm sm:text-base">
+            “Throughout the documentary, the narrator has meticulously illustrated how European urban architecture has evolved to harmonize centuries-old heritage with contemporary sustainability.”
+          </p>
+        </div>
+
+        <!-- 5 Sentence Inputs -->
+        <div class="space-y-3" id="act1-inputs"></div>
+
+        <div id="feedback-act1" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="goToSection(0)" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium transition">← Previous</button>
+          <button type="button" id="check-act1" onclick="checkActivity1()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition">Check Answers</button>
+          <button type="button" onclick="goToSection(2)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow transition">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ACTIVITY 2: SUMMARIZING                                   -->
+    <!-- ========================================================= -->
+    <section id="section-2" class="section-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Activity 2 of 12</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Summarizing</h2>
+          </div>
+          <span id="status-act2" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Not Checked</span>
+        </div>
+
+        <p class="text-slate-700 dark:text-slate-300 text-base">
+          Read the story. Tell Mr. Rocha what it is about. Write <strong>five sentences</strong> about the image below.
+        </p>
+
+        <!-- Image2 Full Width -->
+        <div class="w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+          <img src="Image2.jpg" alt="Activity 2 Story Image - Image2"
+               onerror="this.onerror=null; this.src='https://placehold.co/1200x520/0f172a/f8fafc?text=European+Story+Scene+(Image2)';"
+               class="w-full h-auto block object-contain" />
+        </div>
+
+        <!-- C1 Sample Sentence -->
+        <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">C1 Sample Sentence</p>
+          <p class="italic text-slate-800 dark:text-slate-200 text-sm sm:text-base">
+            “Having traversed the cobbled avenues depicted in the narrative, the protagonist has ultimately garnered a profound appreciation for cultural resilience and historical continuity.”
+          </p>
+        </div>
+
+        <div class="space-y-3" id="act2-inputs"></div>
+        <div id="feedback-act2" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="goToSection(1)" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium transition">← Previous</button>
+          <button type="button" id="check-act2" onclick="checkActivity2()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition">Check Answers</button>
+          <button type="button" onclick="goToSection(3)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow transition">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ACTIVITY 3: LANGUAGE IN USE                               -->
+    <!-- ========================================================= -->
+    <section id="section-3" class="section-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Activity 3 of 12</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Language in Use (B2 Dialogue)</h2>
+          </div>
+          <span id="status-act3" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Not Checked</span>
+        </div>
+
+        <p class="text-slate-700 dark:text-slate-300 text-base">
+          Two high school boys are discussing the present perfect they learned in Mr. Rocha’s class. Read <strong>Person A’s</strong> lines and select the matching response for <strong>Person B</strong> from each dropdown. Responses already selected are crossed out in the other dropdowns.
+        </p>
+
+        <!-- Image3 -->
+        <div class="w-full max-w-2xl mx-auto rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+          <img src="Image3.jpg" alt="Students talking - Image3"
+               onerror="this.onerror=null; this.src='https://placehold.co/900x400/1d4ed8/f8fafc?text=High+School+Conversation+(Image3)';"
+               class="w-full h-auto object-contain mx-auto block" />
+        </div>
+
+        <div id="act3-dialogue" class="space-y-4"></div>
+        <div id="feedback-act3" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="goToSection(2)" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium transition">← Previous</button>
+          <button type="button" id="check-act3" onclick="checkActivity3()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition">Check Answers</button>
+          <button type="button" onclick="goToSection(4)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow transition">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ACTIVITY 4: GRAMMAR                                       -->
+    <!-- ========================================================= -->
+    <section id="section-4" class="section-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Activity 4 of 12</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Grammar: Present Perfect</h2>
+          </div>
+          <span id="status-act4" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Not Checked</span>
+        </div>
+
+        <!-- Complete Explanation -->
+        <div class="p-5 rounded-xl bg-blue-50 dark:bg-slate-800/80 border border-blue-200 dark:border-blue-900 space-y-4">
+          <h3 class="font-serif text-xl font-bold text-blue-900 dark:text-sky-300">How to Use the Present Perfect</h3>
+          <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300">
+            The <strong>Present Perfect</strong> connects the past to the present. We use it for:
+            (1) life experiences without a specific time, (2) actions that started in the past and continue now,
+            (3) recent actions with present results, and (4) unfinished time periods (<em>this week, so far, this school year</em>).
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">
+              <p class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">Affirmative (+)</p>
+              <p class="text-slate-600 dark:text-slate-300 font-mono text-xs mb-2">Subject + have/has + past participle</p>
+              <p class="italic text-slate-800 dark:text-slate-200">“She <strong>has visited</strong> Rome twice.”</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">
+              <p class="font-bold text-rose-700 dark:text-rose-400 mb-1">Negative (−)</p>
+              <p class="text-slate-600 dark:text-slate-300 font-mono text-xs mb-2">Subject + haven’t/hasn’t + past participle</p>
+              <p class="italic text-slate-800 dark:text-slate-200">“We <strong>haven’t finished</strong> the essay yet.”</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800">
+              <p class="font-bold text-amber-700 dark:text-amber-400 mb-1">Interrogative (?)</p>
+              <p class="text-slate-600 dark:text-slate-300 font-mono text-xs mb-2">Have/Has + subject + past participle?</p>
+              <p class="italic text-slate-800 dark:text-slate-200">“<strong>Have</strong> you <strong>seen</strong> the Louvre?”</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400">
+            <strong>Common Signal Words:</strong> already, yet, just, ever, never, since, for, so far, recently, this semester, this year.
+          </p>
+        </div>
+
+        <p class="text-slate-700 dark:text-slate-300 text-base">
+          Complete the <strong>20 sentences</strong> below using the correct <strong>Present Perfect</strong> form (contractions like <em>hasn't / haven't</em> or full forms like <em>has not / have not</em> are both accepted). Topic: two high school students talking about what they have done so far this school year.
+        </p>
+
+        <div id="act4-questions" class="space-y-3"></div>
+        <div id="feedback-act4" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="goToSection(3)" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium transition">← Previous</button>
+          <button type="button" id="check-act4" onclick="checkActivity4()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition">Check Answers</button>
+          <button type="button" onclick="goToSection(5)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow transition">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ACTIVITY 5: LISTENING                                     -->
+    <!-- ========================================================= -->
+    <section id="section-5" class="section-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Activity 5 of 12</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Listening: Listen and Write</h2>
+          </div>
+          <span id="status-act5" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Not Checked</span>
+        </div>
+
+        <p class="text-slate-700 dark:text-slate-300 text-base">
+          Listen to each audio recording (or use the built-in Read Aloud fallback if needed) and write the exact sentence you hear.
+        </p>
+
+        <!-- Image4 -->
+        <div class="w-full max-w-2xl mx-auto rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+          <img src="Image4.jpg" alt="Listening Practice - Image4"
+               onerror="this.onerror=null; this.src='https://placehold.co/900x360/0f766e/f8fafc?text=Listening+Practice+(Image4)';"
+               class="w-full h-auto object-contain mx-auto block" />
+        </div>
+
+        <div id="act5-items" class="space-y-4"></div>
+        <div id="feedback-act5" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="goToSection(4)" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium transition">← Previous</button>
+          <button type="button" id="check-act5" onclick="checkActivity5()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition">Check Answers</button>
+          <button type="button" onclick="goToSection(6)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow transition">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ACTIVITY 6: BRAIN-BREAK (32-Piece Puzzle)                 -->
+    <!-- ========================================================= -->
+    <section id="section-6" class="section-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Activity 6 of 12</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Brain-Break: 32-Piece Puzzle</h2>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1.5 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 font-mono text-sm font-bold">
+              ⏱ <span id="puzzle-timer">00:00</span>
+            </span>
+            <span id="status-act6" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">In Progress</span>
+          </div>
+        </div>
+
+        <p class="text-slate-700 dark:text-slate-300 text-base">
+          Drag and drop the <strong>32 shuffled squares</strong> onto the board to recreate the target image of Europe. Pieces are not numbered. You can swap pieces directly on the grid!
+        </p>
+
+        <div class="flex flex-wrap gap-3 items-center">
+          <button type="button" onclick="initPuzzle()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold shadow transition text-sm">
+            🔄 Do Again (Shuffle)
+          </button>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Tip: On touchscreens, tap one piece then tap another slot to swap.</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+          <!-- Puzzle Board (8 cols x 4 rows = 32 squares) -->
+          <div class="lg:col-span-3">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Puzzle Board (32 Pieces)</div>
+            <div id="puzzle-board" class="grid grid-cols-8 gap-0.5 bg-slate-300 dark:bg-slate-700 p-1 rounded-xl border-2 border-blue-500 shadow-inner w-full aspect-[2/1]"></div>
+          </div>
+
+          <!-- Target Image5 Reference -->
+          <div class="lg:col-span-1 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Target Image</div>
+            <div class="rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+              <img id="target-image5" src="Image5.jpg" alt="Target Image5"
+                   onerror="this.onerror=null; handleImage5Fallback(this);"
+                   class="w-full h-auto object-contain block" />
+            </div>
+          </div>
+        </div>
+
+        <div id="feedback-act6" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="goToSection(5)" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium transition">← Previous</button>
+          <button type="button" id="check-act6" onclick="checkActivity6()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition">Check Puzzle</button>
+          <button type="button" onclick="goToSection(7)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow transition">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ACTIVITY 7: READING COMPREHENSION                         -->
+    <!-- ========================================================= -->
+    <section id="section-7" class="section-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Activity 7 of 12</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Reading Comprehension: An Unforgettable Journey to Canada</h2>
+          </div>
+          <span id="status-act7" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Not Checked</span>
+        </div>
+
+        <p class="text-slate-700 dark:text-slate-300 text-base">Listen and read. Select the correct answer for each multiple-choice question.</p>
+
+        <!-- Audio9 -->
+        <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex-1 min-w-[220px]">
+            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Audio 9</p>
+            <audio controls class="w-full h-10">
+              <source src="Audio9.mp3" type="audio/mpeg" />
+              Your browser does not support the audio element.
+            </audio>
+          </div>
+          <button type="button" onclick="speakText(document.getElementById('reading-email-text').innerText)"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">
+            🔊 Read Aloud
+          </button>
+        </div>
+
+        <!-- Image6 -->
+        <div class="w-full max-w-2xl mx-auto rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+          <img src="Image6.jpg" alt="European Journey - Image6"
+               onerror="this.onerror=null; this.src='https://placehold.co/900x380/312e81/f8fafc?text=European+Journey+(Image6)';"
+               class="w-full h-auto object-contain mx-auto block" />
+        </div>
+
+        <!-- Email Text -->
+        <div id="reading-email-text" class="p-6 rounded-xl bg-amber-50/70 dark:bg-slate-800/70 border border-amber-200 dark:border-slate-700 space-y-4 text-slate-800 dark:text-slate-200 leading-relaxed text-sm sm:text-base font-serif">
+          <p>Dear Santiago,</p>
+          <p>I hope everything has been going well back home. I have finally found some time to write to you because my European adventure has been absolutely extraordinary. I have visited several fascinating cities, encountered different cultures, and experienced things that I will probably remember for the rest of my life.</p>
+          <p>I arrived in Madrid two weeks ago, and I have already explored some of its most remarkable landmarks. I have visited the Royal Palace, wandered through the Prado Museum, and sampled traditional Spanish dishes at several local restaurants. The architecture has impressed me tremendously, particularly the intricate details of the historic buildings.</p>
+          <p>Since then, I have traveled to Paris, where I have experienced an entirely different atmosphere. I have climbed the Eiffel Tower, taken countless photographs, and strolled along the Seine River. I have also visited the Louvre, although I haven't managed to see every exhibition. There is simply too much to appreciate in a single afternoon!</p>
+          <p>One of the most memorable experiences has been my visit to Rome. I have explored the Colosseum and walked through the ancient streets where countless historical events have taken place. I have also tasted authentic Italian pasta and discovered that Italian cuisine is considerably more diverse than I previously imagined.</p>
+          <p>Throughout this journey, I have met people from various countries. Some travelers have shared fascinating stories about their hometowns, while others have recommended destinations that I haven't visited yet. I have learned that traveling is not merely about observing famous landmarks; it is also about understanding different perspectives and challenging one's assumptions.</p>
+          <p>Unfortunately, I haven't had much time to purchase souvenirs, and I have already spent more money than I anticipated! Nevertheless, I wouldn't exchange these experiences for anything.</p>
+          <p>I still haven't visited Switzerland, which is my next destination. I have heard that its landscapes are breathtaking, and I am particularly excited about seeing the Alps.</p>
+          <p>What have you been up to lately? I hope we can catch up when I return.</p>
+          <p>Best wishes,<br /><strong>Jose Ramón</strong></p>
+        </div>
+
+        <div id="act7-questions" class="space-y-4"></div>
+        <div id="feedback-act7" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="goToSection(6)" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium transition">← Previous</button>
+          <button type="button" id="check-act7" onclick="checkActivity7()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition">Check Answers</button>
+          <button type="button" onclick="goToSection(8)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow transition">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ACTIVITY 8: SYNTAX (Drag & Drop Sentences)                -->
+    <!-- ========================================================= -->
+    <section id="section-8" class="section-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Activity 8 of 12</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Syntax: Drag &amp; Drop Sentences</h2>
+          </div>
+          <span id="status-act8" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Not Checked</span>
+        </div>
+
+        <p class="text-slate-700 dark:text-slate-300 text-base">
+          Arrange the shuffled words into complete SAT-level <strong>Present Perfect</strong> sentences. Drag and drop the words (or tap a word) to move them between the word bank and the answer box. Use the audio button to hear each complete sentence.
+        </p>
+
+        <div id="act8-sentences" class="space-y-5"></div>
+        <div id="feedback-act8" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="goToSection(7)" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium transition">← Previous</button>
+          <button type="button" id="check-act8" onclick="checkActivity8()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition">Check Answers</button>
+          <button type="button" onclick="goToSection(9)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow transition">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ACTIVITY 9: SAT READING                                   -->
+    <!-- ========================================================= -->
+    <section id="section-9" class="section-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Activity 9 of 12</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">SAT Reading</h2>
+          </div>
+          <span id="status-act9" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Not Checked</span>
+        </div>
+
+        <!-- Image7 Full Width -->
+        <div class="w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+          <img src="Image7.jpg" alt="SAT Reading Passage - Image7"
+               onerror="this.onerror=null; this.src='https://placehold.co/1200x520/1e293b/f8fafc?text=SAT+Reading+Passage+(Image7)';"
+               class="w-full h-auto block object-contain" />
+        </div>
+
+        <div id="act9-questions" class="space-y-4"></div>
+        <div id="feedback-act9" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="goToSection(8)" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium transition">← Previous</button>
+          <button type="button" id="check-act9" onclick="checkActivity9()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition">Check Answers</button>
+          <button type="button" onclick="goToSection(10)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow transition">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ACTIVITY 10: MODELS                                       -->
+    <!-- ========================================================= -->
+    <section id="section-10" class="section-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Activity 10 of 12</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Models: Sentence Completion</h2>
+          </div>
+          <span id="status-act10" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Not Checked</span>
+        </div>
+
+        <p class="text-slate-700 dark:text-slate-300 text-base">
+          Hover over any highlighted answer choice to <strong>hear the word read aloud</strong> and view its <strong>definition and sample sentence</strong>. Then select the best answer.
+        </p>
+
+        <div id="act10-questions" class="space-y-5"></div>
+        <div id="feedback-act10" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="goToSection(9)" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium transition">← Previous</button>
+          <button type="button" id="check-act10" onclick="checkActivity10()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition">Check Answers</button>
+          <button type="button" onclick="goToSection(11)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow transition">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ACTIVITY 11: SAT VOCABULARY PRACTICE (CLOZE)              -->
+    <!-- ========================================================= -->
+    <section id="section-11" class="section-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Activity 11 of 12</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">SAT Vocabulary Practice (Cloze)</h2>
+          </div>
+          <span id="status-act11" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Not Checked</span>
+        </div>
+
+        <!-- Image8 Full Width -->
+        <div class="w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+          <img src="Image8.jpg" alt="SAT Vocabulary - Image8"
+               onerror="this.onerror=null; this.src='https://placehold.co/1200x360/4c1d95/f8fafc?text=SAT+Vocabulary+Practice+(Image8)';"
+               class="w-full h-auto block object-contain" />
+        </div>
+
+        <!-- Word Bank with Audio Buttons -->
+        <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-3">Vocabulary Word Bank (Click to Hear Pronunciation)</p>
+          <div id="act11-wordbank" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <p class="text-slate-700 dark:text-slate-300 text-base">
+          Complete the <strong>20 cloze sentences</strong> by choosing the best vocabulary word from each dropdown (5 shuffled options per sentence).
+        </p>
+
+        <div id="act11-questions" class="space-y-3"></div>
+        <div id="feedback-act11" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="goToSection(10)" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium transition">← Previous</button>
+          <button type="button" id="check-act11" onclick="checkActivity11()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition">Check Answers</button>
+          <button type="button" onclick="goToSection(12)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow transition">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ACTIVITY 12: SAT VOCABULARY WRITING                       -->
+    <!-- ========================================================= -->
+    <section id="section-12" class="section-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Activity 12 of 12</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">SAT Vocabulary Practice: Writing</h2>
+          </div>
+          <span id="status-act12" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Not Checked</span>
+        </div>
+
+        <p class="text-slate-700 dark:text-slate-300 text-base">
+          Write an original, grammatically correct sentence for each of the <strong>20 SAT vocabulary words</strong> below. Each word includes its definition and a sample sentence.
+        </p>
+
+        <div id="act12-items" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <div id="feedback-act12" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="goToSection(11)" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium transition">← Previous</button>
+          <button type="button" id="check-act12" onclick="checkActivity12()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition">Check Answers</button>
+          <button type="button" onclick="showResults()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold shadow transition">Submit &amp; View Results →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- RESULTS DASHBOARD                                         -->
+    <!-- ========================================================= -->
+    <section id="results-section" class="section-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8 space-y-8">
+        <!-- Header & Print Button -->
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">Performance Report</span>
+            <h2 class="font-serif text-3xl font-bold text-slate-900 dark:text-white">Mr. Rocha’s English Class: Results</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+              Student: <strong id="res-student-name">—</strong> &nbsp;|&nbsp; Date: <strong id="res-student-date">—</strong>
+            </p>
+          </div>
+          <div class="no-print flex flex-wrap gap-2">
+            <button type="button" onclick="goToSection(0)" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-medium transition">
+              ← Back to Worksheet
+            </button>
+            <button type="button" onclick="printResults()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-sm font-semibold shadow transition">
+              🖨 Print Results
+            </button>
+          </div>
+        </div>
+
+        <!-- Overall Score Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 print-break-avoid">
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-lg">
+            <p class="text-xs uppercase tracking-wider opacity-85 font-semibold">Overall Score</p>
+            <p id="res-overall-pct" class="text-4xl font-bold mt-1">0%</p>
+            <p id="res-overall-points" class="text-sm opacity-90 mt-1">0 / 0 points</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg">
+            <p class="text-xs uppercase tracking-wider opacity-85 font-semibold">Activities Completed</p>
+            <p id="res-completed-count" class="text-4xl font-bold mt-1">0 / 12</p>
+            <p class="text-sm opacity-90 mt-1">Checked activities</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-amber-500 to-pink-600 text-white shadow-lg">
+            <p class="text-xs uppercase tracking-wider opacity-85 font-semibold">Feedback Level</p>
+            <p id="res-grade-label" class="text-3xl font-bold mt-1">Keep Going!</p>
+            <p id="res-feedback-short" class="text-xs opacity-90 mt-1">Check more activities for a full report.</p>
+          </div>
+        </div>
+
+        <!-- Colorful Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 print-break-avoid">
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <h3 class="font-serif text-lg font-bold mb-3 text-slate-900 dark:text-white">Score by Activity (Bar Chart)</h3>
+            <div class="h-72 w-full">
+              <canvas id="barChart"></canvas>
+            </div>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <h3 class="font-serif text-lg font-bold mb-3 text-slate-900 dark:text-white">Performance Breakdown (Doughnut Chart)</h3>
+            <div class="h-72 w-full">
+              <canvas id="doughnutChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Activity Table -->
+        <div class="print-break-avoid">
+          <h3 class="font-serif text-xl font-bold mb-3 text-slate-900 dark:text-white">Activity-by-Activity Summary</h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 uppercase text-xs">
+                <tr>
+                  <th class="px-4 py-3">Activity</th>
+                  <th class="px-4 py-3">Score</th>
+                  <th class="px-4 py-3">Percentage</th>
+                  <th class="px-4 py-3">Progress Bar</th>
+                </tr>
+              </thead>
+              <tbody id="res-table-body" class="divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-slate-900"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 8 Specific Recommendations -->
+        <div class="print-break-avoid">
+          <h3 class="font-serif text-xl font-bold mb-3 text-slate-900 dark:text-white">8 Personalized Recommendations</h3>
+          <div id="res-recommendations" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="no-print border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    Mr. Rocha’s English Class • Present Perfect Interactive Worksheet • European Edition
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                              -->
+  <!-- ========================================================= -->
+  <script>
+    // ---------- GLOBAL STATE ----------
+    const SECTION_TITLES = [
+      'Introduction',
+      'Act 1: Video Summary',
+      'Act 2: Summarizing',
+      'Act 3: Language in Use',
+      'Act 4: Grammar',
+      'Act 5: Listening',
+      'Act 6: Brain-Break',
+      'Act 7: Reading Comp.',
+      'Act 8: Syntax',
+      'Act 9: SAT Reading',
+      'Act 10: Models',
+      'Act 11: SAT Vocab Cloze',
+      'Act 12: SAT Vocab Writing'
+    ];
+
+    const state = {
+      currentSection: 0,
+      checked: {}, // { 1: true, ... }
+      scores: {
+        1: { earned: 0, total: 5, label: 'Video Summary' },
+        2: { earned: 0, total: 5, label: 'Summarizing' },
+        3: { earned: 0, total: 9, label: 'Language in Use' },
+        4: { earned: 0, total: 20, label: 'Grammar' },
+        5: { earned: 0, total: 8, label: 'Listening' },
+        6: { earned: 0, total: 1, label: 'Brain-Break Puzzle' },
+        7: { earned: 0, total: 6, label: 'Reading Comp.' },
+        8: { earned: 0, total: 10, label: 'Syntax' },
+        9: { earned: 0, total: 5, label: 'SAT Reading' },
+        10: { earned: 0, total: 6, label: 'Models' },
+        11: { earned: 0, total: 20, label: 'SAT Vocab Cloze' },
+        12: { earned: 0, total: 20, label: 'SAT Vocab Writing' },
+      },
+      barChartInstance: null,
+      doughnutChartInstance: null,
+    };
+
+    // ---------- UTILITY FUNCTIONS ----------
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const colors = {
+        info: 'bg-blue-600',
+        success: 'bg-emerald-600',
+        warning: 'bg-amber-600',
+        error: 'bg-rose-600',
+      };
+      box.className = `no-print fixed bottom-5 right-5 z-50 max-w-sm px-5 py-3 rounded-xl shadow-xl text-white font-medium text-sm transition-all ${colors[type] || colors.info}`;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech synthesis is not supported in this browser.', 'warning');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeText(str) {
+      return (str || '')
+        .toLowerCase()
+        .replace(/[’‘]/g, "'")
+        .replace(/[^a-z0-9'\s]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function setActivityFeedback(id, earned, total, message) {
+      const fb = document.getElementById(`feedback-act${id}`);
+      const badge = document.getElementById(`status-act${id}`);
+      const btn = document.getElementById(`check-act${id}`);
+      state.checked[id] = true;
+      state.scores[id].earned = earned;
+      state.scores[id].total = total;
+
+      const pct = Math.round((earned / total) * 100);
+      const isGood = pct >= 70;
+      fb.className = `p-4 rounded-xl text-sm font-medium border ${
+        isGood
+          ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700'
+          : 'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700'
+      }`;
+      fb.innerHTML = `<strong>Score: ${earned} / ${total} (${pct}%)</strong> — ${message}`;
+      fb.classList.remove('hidden');
+
+      if (badge) {
+        badge.textContent = `Checked: ${earned}/${total}`;
+        badge.className = `text-xs font-semibold px-3 py-1 rounded-full ${
+          isGood
+            ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200'
+            : 'bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200'
+        }`;
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+      updateProgressBar();
+    }
+
+    function updateProgressBar() {
+      const done = Object.keys(state.checked).length;
+      const pct = Math.round((done / 12) * 100);
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-pct').textContent = `${pct}% Completed (${done}/12)`;
+      document.getElementById('progress-label').textContent = SECTION_TITLES[state.currentSection] || 'Results';
+    }
+
+    function goToSection(idx) {
+      document.querySelectorAll('.section-panel').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`section-${idx}`);
+      if (target) target.classList.remove('hidden');
+      state.currentSection = idx;
+      updateProgressBar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------- THEME TOGGLE ----------
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('theme-label').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      if (!document.getElementById('results-section').classList.contains('hidden')) {
+        renderCharts();
+      }
+    });
+
+    // ---------- QUICK NAV ----------
+    function buildQuickNav() {
+      const grid = document.getElementById('quick-nav-grid');
+      grid.innerHTML = '';
+      for (let i = 1; i <= 12; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-900/40 text-xs font-semibold text-slate-700 dark:text-slate-200 transition text-left';
+        b.textContent = SECTION_TITLES[i];
+        b.onclick = () => goToSection(i);
+        grid.appendChild(b);
+      }
+    }
+
+    // ---------- ACTIVITY 1 & 2 BUILDERS ----------
+    function buildSentenceInputs(containerId, prefix) {
+      const c = document.getElementById(containerId);
+      c.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        c.innerHTML += `
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Sentence ${i}</label>
+            <textarea id="${prefix}-${i}" rows="2" placeholder="Write sentence ${i} here..."
+              class="shiny-blue w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 text-sm sm:text-base"></textarea>
+          </div>`;
+      }
+    }
+
+    function checkWriting5(prefix, actId) {
+      if (state.checked[actId]) return;
+      let earned = 0;
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`${prefix}-${i}`);
+        el.disabled = true;
+        const val = el.value.trim();
+        if (val.split(/\s+/).filter(Boolean).length >= 4) {
+          earned++;
+          el.classList.add('border-emerald-500');
+        } else {
+          el.classList.add('border-rose-500');
+        }
+      }
+      setActivityFeedback(actId, earned, 5, 'Credit awarded for complete sentences (4+ words each). Mr. Rocha will review your grammar and details.');
+    }
+    const checkActivity1 = () => checkWriting5('act1', 1);
+    const checkActivity2 = () => checkWriting5('act2', 2);
+
+    // ---------- ACTIVITY 3: 18-LINE B2 DIALOGUE ----------
+    const ACT3_PAIRS = [
+      { a: "Hey Mateo, have you finished reviewing the notes from Mr. Rocha's class on the present perfect yet?", b: "Not quite yet, I've only gone over the affirmative rules, and I still need to practice the irregular past participles." },
+      { a: "I noticed you've been using it a lot more naturally lately when we talk about our weekends.", b: "Thanks! I've realized that it connects past experiences directly to our present conversation without needing an exact date." },
+      { a: "Exactly! What's the trickiest part you've come across while doing the homework exercises?", b: "Honestly, distinguishing between 'since' and 'for' has tripped me up a couple of times during the quizzes." },
+      { a: "Oh, I remember Mr. Rocha gave us a great tip for that yesterday.", b: "Yes, he explained that 'since' marks a specific starting point in time, whereas 'for' measures the total duration." },
+      { a: "Have you ever tried writing short stories about traveling in Europe to practice it?", b: "Actually, I've drafted a quick journal entry about cities I've always dreamed of visiting, like Prague and Lisbon." },
+      { a: "That sounds like a fantastic idea! Have you shared it with anyone for feedback yet?", b: "No, I haven't shown it to anyone because I wanted to double-check all my verb tenses first." },
+      { a: "If you'd like, I can read through it after lunch and see how you've structured the questions.", b: "I'd really appreciate that, especially since I've struggled with forming negative interrogative sentences." },
+      { a: "Have you already looked at the examples Mr. Rocha uploaded to the class portal?", b: "I've downloaded the PDF, and the dialogue examples between travelers in Paris made everything much clearer." },
+      { a: "Awesome! By the time Friday's exam arrives, I bet we'll both have mastered this tense completely.", b: "Definitely! We've put in so much steady effort this semester that I feel way more confident now." },
+    ];
+    const act3ShuffledB = shuffleArray(ACT3_PAIRS.map(p => p.b));
+
+    function buildActivity3() {
+      const container = document.getElementById('act3-dialogue');
+      container.innerHTML = '';
+      ACT3_PAIRS.forEach((pair, idx) => {
+        const opts = act3ShuffledB
+          .map(text => `<option value="${text.replace(/"/g, '&quot;')}">${text}</option>`)
+          .join('');
+        container.innerHTML += `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+            <p class="text-sm sm:text-base font-medium text-slate-900 dark:text-slate-100">
+              <span class="inline-block px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 text-xs font-bold mr-2">Person A</span>
+              ${pair.a}
+            </p>
+            <div>
+              <label class="block text-xs font-bold text-amber-700 dark:text-amber-300 mb-1">Person B (Select matching response)</label>
+              <select id="act3-select-${idx}" onchange="updateAct3Dropdowns()"
+                class="shiny-blue w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 text-sm">
+                <option value="">-- Choose Person B's response --</option>
+                ${opts}
+              </select>
+            </div>
+            <div id="act3-ans-${idx}" class="hidden text-xs font-medium mt-1"></div>
+          </div>`;
+      });
+    }
+
+    function updateAct3Dropdowns() {
+      const selected = new Set();
+      ACT3_PAIRS.forEach((_, idx) => {
+        const val = document.getElementById(`act3-select-${idx}`).value;
+        if (val) selected.add(val);
+      });
+      ACT3_PAIRS.forEach((_, idx) => {
+        const sel = document.getElementById(`act3-select-${idx}`);
+        Array.from(sel.options).forEach(opt => {
+          if (!opt.value) return;
+          if (selected.has(opt.value) && sel.value !== opt.value) {
+            opt.disabled = true;
+            opt.textContent = '✖ ' + opt.value;
+          } else {
+            opt.disabled = false;
+            opt.textContent = opt.value;
+          }
+        });
+      });
+    }
+
+    function checkActivity3() {
+      if (state.checked[3]) return;
+      let earned = 0;
+      ACT3_PAIRS.forEach((pair, idx) => {
+        const sel = document.getElementById(`act3-select-${idx}`);
+        const ans = document.getElementById(`act3-ans-${idx}`);
+        sel.disabled = true;
+        ans.classList.remove('hidden');
+        if (sel.value === pair.b) {
+          earned++;
+          sel.classList.add('border-emerald-500');
+          ans.className = 'text-xs font-semibold text-emerald-700 dark:text-emerald-400';
+          ans.textContent = '✓ Correct!';
+        } else {
+          sel.classList.add('border-rose-500');
+          ans.className = 'text-xs font-semibold text-rose-700 dark:text-rose-400';
+          ans.textContent = `✗ Correct answer: "${pair.b}"`;
+        }
+      });
+      setActivityFeedback(3, earned, ACT3_PAIRS.length, 'Great work practicing B2 dialogue flow.');
+    }
+
+    // ---------- ACTIVITY 4: 20 GRAMMAR SENTENCES ----------
+    const ACT4_ITEMS = [
+      { pre: '1. So far this school year, I', verb: 'study', post: 'three chapters of European history.', ans: ['have studied'] },
+      { pre: '2. My partner, Lucas,', verb: 'write', post: 'two research essays already.', ans: ['has written'] },
+      { pre: '3. We', verb: 'not / miss', post: 'a single morning assembly this semester.', ans: ["haven't missed", 'have not missed'] },
+      { pre: '4.', verb: 'you / finish', post: 'your science lab report yet?', ans: ['have you finished'] },
+      { pre: '5. Sofia', verb: 'join', post: 'the debate club and the photography team.', ans: ['has joined'] },
+      { pre: '6. Our class', verb: 'visit', post: 'the local art museum twice this term.', ans: ['has visited'] },
+      { pre: '7. I', verb: 'not / buy', post: 'the new geometry textbook yet.', ans: ["haven't bought", 'have not bought'] },
+      { pre: '8.', verb: 'Mr. Rocha / grade', post: 'our present perfect quizzes already?', ans: ['has mr rocha graded', 'has mr. rocha graded'] },
+      { pre: '9. The soccer team', verb: 'win', post: 'four consecutive matches so far.', ans: ['has won'] },
+      { pre: '10. Elena and I', verb: 'prepare', post: 'our slides for the geography presentation.', ans: ['have prepared'] },
+      { pre: '11. Marcus', verb: 'not / complete', post: 'his extra credit reading yet.', ans: ["hasn't completed", 'has not completed'] },
+      { pre: '12.', verb: 'they / announce', post: 'the winners of the essay contest yet?', ans: ['have they announced'] },
+      { pre: '13. We', verb: 'learn', post: 'over fifty new SAT vocabulary words this month.', ans: ['have learned', 'have learnt'] },
+      { pre: '14. I', verb: 'never / forget', post: 'my homework folder this year.', ans: ['have never forgotten'] },
+      { pre: '15. David', verb: 'not / speak', post: 'to the guidance counselor since Monday.', ans: ["hasn't spoken", 'has not spoken'] },
+      { pre: '16.', verb: 'your sister / apply', post: 'for the summer exchange program in Spain?', ans: ['has your sister applied'] },
+      { pre: '17. The library', verb: 'add', post: 'dozens of new English novels to its shelves.', ans: ['has added'] },
+      { pre: '18. My classmates', verb: 'participate', post: 'actively in every group discussion.', ans: ['have participated'] },
+      { pre: '19. He', verb: 'not / see', post: 'the updated exam schedule yet.', ans: ["hasn't seen", 'has not seen'] },
+      { pre: '20.', verb: 'you / ever / give', post: 'a speech in front of the entire school?', ans: ['have you ever given'] },
+    ];
+
+    function buildActivity4() {
+      const c = document.getElementById('act4-questions');
+      c.innerHTML = '';
+      ACT4_ITEMS.forEach((item, i) => {
+        c.innerHTML += `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm sm:text-base flex flex-wrap items-center gap-2">
+            <span>${item.pre}</span>
+            <input id="act4-in-${i}" type="text" placeholder="(${item.verb})"
+              class="shiny-blue px-3 py-1.5 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 text-sm w-48 sm:w-56" />
+            <span>${item.post}</span>
+            <span id="act4-ans-${i}" class="hidden w-full text-xs font-semibold mt-1"></span>
+          </div>`;
+      });
+    }
+
+    function checkActivity4() {
+      if (state.checked[4]) return;
+      let earned = 0;
+      ACT4_ITEMS.forEach((item, i) => {
+        const inp = document.getElementById(`act4-in-${i}`);
+        const ans = document.getElementById(`act4-ans-${i}`);
+        inp.disabled = true;
+        ans.classList.remove('hidden');
+        const userVal = normalizeText(inp.value);
+        const valid = item.ans.map(normalizeText);
+        if (valid.includes(userVal)) {
+          earned++;
+          inp.classList.add('border-emerald-500');
+          ans.className = 'w-full text-xs font-semibold text-emerald-700 dark:text-emerald-400';
+          ans.textContent = '✓ Correct!';
+        } else {
+          inp.classList.add('border-rose-500');
+          ans.className = 'w-full text-xs font-semibold text-rose-700 dark:text-rose-400';
+          ans.textContent = `✗ Correct answer: ${item.ans[0]}`;
+        }
+      });
+      setActivityFeedback(4, earned, ACT4_ITEMS.length, 'Review any missed items above to master affirmative, negative, and interrogative forms.');
+    }
+
+    // ---------- ACTIVITY 5: LISTENING ----------
+    const ACT5_KEY = [
+      'James has studied hard for his math exams this year.',
+      'David and I have played in five soccer games so far.',
+      'We have learned many new things in science class.',
+      "Michael hasn't finished his history project yet.",
+      "We haven't gone on a school trip this year.",
+      "Daniel hasn't missed any English classes this semester.",
+      'Have you participated in any school competitions this year?',
+      'Has your best friend joined any new clubs this semester?',
+    ];
+
+    function buildActivity5() {
+      const c = document.getElementById('act5-items');
+      c.innerHTML = '';
+      ACT5_KEY.forEach((sentence, i) => {
+        const num = i + 1;
+        c.innerHTML += `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-bold text-blue-700 dark:text-sky-400">Audio ${num}</span>
+              <div class="flex items-center gap-2 flex-1 max-w-md">
+                <audio controls class="w-full h-9">
+                  <source src="Audio${num}.mp3" type="audio/mpeg" />
+                </audio>
+                <button type="button" onclick="speakText(${JSON.stringify(sentence).replace(/"/g, '&quot;')})"
+                  class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 transition" title="Read Aloud">
+                  🔊 Play
+                </button>
+              </div>
+            </div>
+            <textarea id="act5-in-${i}" rows="2" placeholder="${num}. Type the sentence you hear..."
+              class="shiny-blue w-full px-4 py-2 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 text-sm sm:text-base"></textarea>
+            <div id="act5-ans-${i}" class="hidden text-xs font-semibold"></div>
+          </div>`;
+      });
+    }
+
+    function checkActivity5() {
+      if (state.checked[5]) return;
+      let earned = 0;
+      ACT5_KEY.forEach((key, i) => {
+        const inp = document.getElementById(`act5-in-${i}`);
+        const ans = document.getElementById(`act5-ans-${i}`);
+        inp.disabled = true;
+        ans.classList.remove('hidden');
+        const userNorm = normalizeText(inp.value).replace('has not', "hasn't").replace('have not', "haven't");
+        const keyNorm = normalizeText(key).replace('has not', "hasn't").replace('have not', "haven't");
+        if (userNorm === keyNorm) {
+          earned++;
+          inp.classList.add('border-emerald-500');
+          ans.className = 'text-xs font-semibold text-emerald-700 dark:text-emerald-400';
+          ans.textContent = '✓ Exact match!';
+        } else {
+          inp.classList.add('border-rose-500');
+          ans.className = 'text-xs font-semibold text-rose-700 dark:text-rose-400';
+          ans.textContent = `✗ Expected: ${key}`;
+        }
+      });
+      setActivityFeedback(5, earned, ACT5_KEY.length, 'Great listening practice!');
+    }
+
+    // ---------- ACTIVITY 6: 32-PIECE PUZZLE ----------
+    let puzzleImgSrc = 'Image5.jpg';
+    let puzzleOrder = [];
+    let selectedPuzzleSlot = null;
+    let puzzleSeconds = 0;
+    let puzzleInterval = null;
+
+    function handleImage5Fallback(img) {
+      const fallbackUrl = 'https://placehold.co/800x400/1e3a8a/f8fafc?text=Europe+Brain-Break+Puzzle+(Image5)';
+      img.src = fallbackUrl;
+      puzzleImgSrc = fallbackUrl;
+      renderPuzzleBoard();
+    }
+
+    function startPuzzleTimer() {
+      clearInterval(puzzleInterval);
+      puzzleSeconds = 0;
+      const el = document.getElementById('puzzle-timer');
+      el.textContent = '00:00';
+      puzzleInterval = setInterval(() => {
+        puzzleSeconds++;
+        const m = String(Math.floor(puzzleSeconds / 60)).padStart(2, '0');
+        const s = String(puzzleSeconds % 60).padStart(2, '0');
+        el.textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function initPuzzle() {
+      puzzleOrder = shuffleArray([...Array(32).keys()]);
+      selectedPuzzleSlot = null;
+      renderPuzzleBoard();
+      startPuzzleTimer();
+      const fb = document.getElementById('feedback-act6');
+      fb.classList.add('hidden');
+      const btn = document.getElementById('check-act6');
+      if (btn) {
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+      state.checked[6] = false;
+    }
+
+    function renderPuzzleBoard() {
+      const board = document.getElementById('puzzle-board');
+      board.innerHTML = '';
+      const cols = 8;
+      const rows = 4;
+      puzzleOrder.forEach((pieceId, slotIdx) => {
+        const pieceCol = pieceId % cols;
+        const pieceRow = Math.floor(pieceId / cols);
+        const slot = document.createElement('div');
+        slot.className = 'puzzle-slot puzzle-piece relative w-full h-full rounded-sm overflow-hidden bg-slate-200 dark:bg-slate-800';
+        slot.draggable = !state.checked[6];
+        slot.dataset.slot = slotIdx;
+        slot.style.backgroundImage = `url('${puzzleImgSrc}')`;
+        slot.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+        slot.style.backgroundPosition = `${(pieceCol / (cols - 1)) * 100}% ${(pieceRow / (rows - 1)) * 100}%`;
+
+        if (selectedPuzzleSlot === slotIdx) {
+          slot.classList.add('ring-4', 'ring-amber-400', 'z-10');
+        }
+
+        // Drag events
+        slot.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', String(slotIdx));
+        });
+        slot.addEventListener('dragover', e => {
+          e.preventDefault();
+          slot.classList.add('drag-over');
+        });
+        slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+        slot.addEventListener('drop', e => {
+          e.preventDefault();
+          slot.classList.remove('drag-over');
+          const from = Number(e.dataTransfer.getData('text/plain'));
+          if (!Number.isNaN(from) && from !== slotIdx) swapPuzzleSlots(from, slotIdx);
+        });
+
+        // Click / Tap to swap
+        slot.addEventListener('click', () => {
+          if (state.checked[6]) return;
+          if (selectedPuzzleSlot === null) {
+            selectedPuzzleSlot = slotIdx;
+            renderPuzzleBoard();
+          } else {
+            swapPuzzleSlots(selectedPuzzleSlot, slotIdx);
+            selectedPuzzleSlot = null;
+            renderPuzzleBoard();
+          }
+        });
+
+        board.appendChild(slot);
+      });
+    }
+
+    function swapPuzzleSlots(a, b) {
+      [puzzleOrder[a], puzzleOrder[b]] = [puzzleOrder[b], puzzleOrder[a]];
+      renderPuzzleBoard();
+    }
+
+    function checkActivity6() {
+      clearInterval(puzzleInterval);
+      const isSolved = puzzleOrder.every((val, idx) => val === idx);
+      const correctCount = puzzleOrder.filter((val, idx) => val === idx).length;
+      if (isSolved) {
+        setActivityFeedback(6, 1, 1, `Bravo! You solved the 32-piece European puzzle in ${document.getElementById('puzzle-timer').textContent}.`);
+      } else {
+        setActivityFeedback(6, 0, 1, `${correctCount}/32 pieces are in their exact positions. Click "Do Again (Shuffle)" to keep practicing!`);
+      }
+      renderPuzzleBoard();
+    }
+
+    // ---------- ACTIVITY 7: READING COMPREHENSION ----------
+    const ACT7_QS = [
+      { q: "1. What is the primary purpose of Jose Ramón's email?", opts: ['A. To persuade Santiago to move to Europe permanently.', 'B. To describe his experiences and reflections during his European journey.', 'C. To criticize the differences between European cultures.', 'D. To explain why he has decided to extend his vacation.', 'E. To provide a historical account of European civilization.'], ans: 'B' },
+      { q: "2. What can be inferred about Jose Ramón's experience at the Louvre?", opts: ['A. He found the museum disappointing and uninteresting.', 'B. He has decided not to visit any other museums.', 'C. He believes the museum should be considerably smaller.', 'D. He recognizes that the museum contains more exhibits than he could explore in one afternoon.', 'E. He has already examined every exhibition.'], ans: 'D' },
+      { q: `3. In the sentence "I wouldn't exchange these experiences for anything," what does Jose Ramón imply?`, opts: ['A. His experiences have been extremely valuable to him.', 'B. He regrets spending so much money.', 'C. He would prefer to travel somewhere else.', 'D. He considers traveling unnecessarily expensive.', 'E. His experiences have been rather ordinary.'], ans: 'A' },
+      { q: '4. Which statement best describes the grammatical function of the present perfect in the email?', opts: ['A. It describes actions that will occur in the future.', 'B. It establishes a sequence of completed historical events with specific dates.', 'C. It describes habitual actions that occur every day.', 'D. It expresses hypothetical situations that never happened.', 'E. It connects past experiences with the present.'], ans: 'E' },
+      { q: '5. What does the word "breathtaking" most nearly mean in the final paragraph?', opts: ['A. Extremely dangerous.', 'B. Difficult to understand.', 'C. Exceptionally beautiful or impressive.', 'D. Physically exhausting.', 'E. Unexpectedly disappointing.'], ans: 'C' },
+      { q: "6. Which of the following best summarizes Jose Ramón's overall attitude toward traveling?", opts: ['A. He considers traveling primarily an opportunity to purchase souvenirs.', 'B. He believes traveling is valuable because it promotes cultural understanding and personal growth.', 'C. He thinks visiting historical landmarks is a waste of time.', 'D. He prefers traveling alone and avoiding interactions with other people.', 'E. He believes European destinations are essentially identical.'], ans: 'B' },
+    ];
+
+    function buildMCQList(containerId, qs, prefix) {
+      const c = document.getElementById(containerId);
+      c.innerHTML = '';
+      qs.forEach((item, i) => {
+        const optsHtml = item.opts
+          .map(o => {
+            const letter = o.trim().charAt(0) === '(' ? o.trim().charAt(1) : o.trim().charAt(0);
+            return `
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/30 cursor-pointer text-sm">
+                <input type="radio" name="${prefix}-q-${i}" value="${letter}" class="mt-1 accent-blue-600" />
+                <span>${o}</span>
+              </label>`;
+          })
+          .join('');
+        c.innerHTML += `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <p class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white">${item.q}</p>
+            <div class="grid grid-cols-1 gap-2">${optsHtml}</div>
+            <div id="${prefix}-ans-${i}" class="hidden text-xs font-semibold pt-1"></div>
+          </div>`;
+      });
+    }
+
+    function checkMCQList(qs, prefix, actId, msg) {
+      if (state.checked[actId]) return;
+      let earned = 0;
+      qs.forEach((item, i) => {
+        const radios = document.querySelectorAll(`input[name="${prefix}-q-${i}"]`);
+        let picked = '';
+        radios.forEach(r => {
+          r.disabled = true;
+          if (r.checked) picked = r.value;
+        });
+        const ans = document.getElementById(`${prefix}-ans-${i}`);
+        ans.classList.remove('hidden');
+        if (picked === item.ans) {
+          earned++;
+          ans.className = 'text-xs font-semibold text-emerald-700 dark:text-emerald-400';
+          ans.textContent = `✓ Correct! (${item.ans})`;
+        } else {
+          ans.className = 'text-xs font-semibold text-rose-700 dark:text-rose-400';
+          ans.textContent = `✗ Correct answer: (${item.ans})${item.exp ? ' — ' + item.exp : ''}`;
+        }
+      });
+      setActivityFeedback(actId, earned, qs.length, msg);
+    }
+
+    const checkActivity7 = () => checkMCQList(ACT7_QS, 'act7', 7, 'Well done on the reading comprehension!');
+
+    // ---------- ACTIVITY 8: SYNTAX DRAG & DROP ----------
+    const ACT8_SENTENCES = [
+      'The diligent scholars have meticulously synthesized the archival evidence.',
+      'Persistent economic instability has precipitated widespread institutional reform.',
+      'Our ambassador has advocated fervently for multilateral cooperation.',
+      'The curator has restored several fragile Renaissance masterpieces recently.',
+      'Skeptical critics have challenged the validity of that ambitious hypothesis.',
+      'Technological innovation has fundamentally transformed modern European transit.',
+      'The committee has unanimously endorsed the comprehensive environmental proposal.',
+      'Seasoned diplomats have negotiated an enduring regional accord.',
+      'Historical preservationists have safeguarded the medieval citadel for generations.',
+      'Astute observers have noted a subtle shift in public sentiment.',
+    ];
+    let syntaxState = [];
+
+    function buildActivity8() {
+      const c = document.getElementById('act8-sentences');
+      c.innerHTML = '';
+      syntaxState = ACT8_SENTENCES.map(s => ({
+        bank: shuffleArray(s.split(' ')),
+        answer: [],
+      }));
+      renderAllSyntax();
+    }
+
+    function renderAllSyntax() {
+      const c = document.getElementById('act8-sentences');
+      c.innerHTML = '';
+      ACT8_SENTENCES.forEach((full, idx) => {
+        const st = syntaxState[idx];
+        const ansTokens = st.answer
+          .map((w, wi) => `<button type="button" onclick="moveSyntaxWord(${idx}, 'answer', ${wi})" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs sm:text-sm font-medium shadow hover:bg-blue-700 transition">${w}</button>`)
+          .join('');
+        const bankTokens = st.bank
+          .map((w, wi) => `<button type="button" onclick="moveSyntaxWord(${idx}, 'bank', ${wi})" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-700 transition">${w}</button>`)
+          .join('');
+        c.innerHTML += `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-blue-700 dark:text-sky-400">Sentence ${idx + 1}</span>
+              <button type="button" onclick="speakText(${JSON.stringify(full).replace(/"/g, '&quot;')})"
+                class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                🔊 Hear Complete Sentence
+              </button>
+            </div>
+            <div class="shiny-blue min-h-[46px] p-2.5 rounded-xl bg-white dark:bg-slate-950 flex flex-wrap gap-1.5 items-center">
+              ${ansTokens || '<span class="text-xs text-slate-400">Tap words below to build the sentence here...</span>'}
+            </div>
+            <div class="flex flex-wrap gap-1.5">${bankTokens}</div>
+            <div id="act8-ans-${idx}" class="hidden text-xs font-semibold"></div>
+          </div>`;
+      });
+    }
+
+    function moveSyntaxWord(idx, from, wordIdx) {
+      if (state.checked[8]) return;
+      const item = syntaxState[idx];
+      if (from === 'bank') {
+        item.answer.push(item.bank.splice(wordIdx, 1)[0]);
+      } else {
+        item.bank.push(item.answer.splice(wordIdx, 1)[0]);
+      }
+      renderAllSyntax();
+    }
+
+    function checkActivity8() {
+      if (state.checked[8]) return;
+      let earned = 0;
+      ACT8_SENTENCES.forEach((full, idx) => {
+        const userSent = syntaxState[idx].answer.join(' ');
+        const ans = document.getElementById(`act8-ans-${idx}`);
+        ans.classList.remove('hidden');
+        if (userSent === full) {
+          earned++;
+          ans.className = 'text-xs font-semibold text-emerald-700 dark:text-emerald-400';
+          ans.textContent = '✓ Correct syntax!';
+        } else {
+          ans.className = 'text-xs font-semibold text-rose-700 dark:text-rose-400';
+          ans.textContent = `✗ Expected: ${full}`;
+        }
+      });
+      setActivityFeedback(8, earned, ACT8_SENTENCES.length, 'SAT syntax strengthens both reading precision and writing clarity.');
+    }
+
+    // ---------- ACTIVITY 9: SAT READING ----------
+    const ACT9_QS = [
+      { q: '6. All of the following statements can be inferred from the passage EXCEPT', opts: ['(A) To reduce energy costs, air-conditioning systems should be turned on only when the room’s temperature rises above 70 degrees.', '(B) Heat is a by-product of work being done by the body.', '(C) Because of the nature of our body’s temperature control mechanism, we need a cooler ambient temperature for it to function optimally.', '(D) Humidity has a significant effect because it interferes with the evaporation of sweat.', '(E) Humans living in cooler climates have less efficient body temperature controls than those who live in warmer climates.'], ans: 'E', exp: 'It is impossible to conclude that people living in cooler climates have less efficient body temperature controls.' },
+      { q: '7. Based on the information in lines 2–4, another example of an “involuntary function” performed by the human body could include', opts: ['(A) chewing', '(B) walking', '(C) breathing', '(D) sniffing', '(E) eating'], ans: 'C', exp: 'Breathing is the only involuntary function listed.' },
+      { q: '8. The author mentions reptiles in lines 4–5 in order to', opts: ['(A) explain the difference between reptiles and insects', '(B) suggest that humans and reptiles share many evolutionary traits', '(C) emphasize the importance of temperature regulation for all living things', '(D) provide a comparison with the way that mammals deal with temperature changes', '(E) imply that reptilian temperature regulation is superior to that of humans'], ans: 'D', exp: 'The author contrasts reptiles’ way of handling temperature changes with mammals.' },
+      { q: '9. The “core” described in line 10 is most analogous to the body’s', opts: ['(A) system', '(B) center', '(C) extremities', '(D) origins', '(E) molecules'], ans: 'B', exp: 'The “core” is most analogous to the body’s center.' },
+      { q: '10. As used in line 12, the word “ambient” most nearly means', opts: ['(A) stoic', '(B) botanical', '(C) surrounding', '(D) fictitious', '(E) punctilious'], ans: 'C', exp: '“Ambient” most nearly means surrounding.' },
+    ];
+    const checkActivity9 = () => checkMCQList(ACT9_QS, 'act9', 9, 'Nice work on the SAT Reading section!');
+
+    // ---------- ACTIVITY 10: MODELS WITH HOVER TOOLTIPS & SPEECH ----------
+    const ACT10_DICT = {
+      submissive: ['Ready to conform to the authority or will of others.', 'The submissive puppy obeyed every gentle command.'],
+      transient: ['Lasting only for a short time; impermanent.', 'The summer rainstorm was transient and quickly gave way to sunlight.'],
+      rancorous: ['Characterized by bitterness or resentment.', 'The rancorous dispute lasted for years between the two neighbors.'],
+      condescending: ['Having a feeling of patronizing superiority.', 'His condescending tone upset the rest of the team.'],
+      flabbergasted: ['Greatly surprised or astonished.', 'She was flabbergasted by the sudden applause.'],
+      exasperation: ['A feeling of intense irritation or annoyance.', 'He sighed in exasperation when the printer jammed again.'],
+      accommodation: ['A convenient arrangement or settlement.', 'The hotel provided comfortable accommodation for the travelers.'],
+      duplicitous: ['Deceitful; speaking or acting in two different ways.', 'The duplicitous rumor caused confusion among the students.'],
+      forbearance: ['Patient self-control; restraint and tolerance.', 'Her forbearance during the long delay impressed everyone.'],
+      commendation: ['Formal praise or an award.', 'The firefighter received a commendation for bravery.'],
+      innovating: ['Introducing new ideas, methods, or products.', 'The engineers are constantly innovating to save energy.'],
+      emulating: ['Matching or surpassing by imitation.', 'Young athletes often dream of emulating their heroes.'],
+      digressing: ['Leaving the main subject temporarily in speech or writing.', 'He kept digressing from the main topic during his lecture.'],
+      consigning: ['Delivering someone or something to a place or person.', 'The museum is consigning the old manuscripts to storage.'],
+      insinuating: ['Suggesting or hinting something in an indirect way.', 'Are you insinuating that I forgot the appointment?'],
+      sagacious: ['Having keen mental discernment and good judgment; wise.', 'Her sagacious advice helped resolve the conflict peacefully.'],
+      insatiable: ['Impossible to satisfy.', 'He has an insatiable curiosity about European history.'],
+      cordial: ['Warm and friendly.', 'They exchanged cordial greetings at the conference.'],
+      bashful: ['Reluctant to draw attention to oneself; shy.', 'The bashful child smiled softly from behind her mother.'],
+      primeval: ['Of or resembling the earliest ages in the history of the world.', 'The hikers explored a primeval forest in Northern Europe.'],
+      berated: ['Scolded or criticized angrily.', 'The coach berated the players for missing practice.'],
+      censured: ['Expressed severe disapproval of someone formally.', 'The committee censured the official for breaking the rules.'],
+      reproached: ['Addressed in such a way as to express disapproval.', 'She reproached him for arriving an hour late.'],
+      quelled: ['Put an end to, typically by the use of force.', 'The calm announcement quelled the crowd’s panic.'],
+      vindicated: ['Cleared of blame or suspicion.', 'The new evidence completely vindicated the wrongly accused clerk.'],
+      'repulse . . corrosive': ['Drive back / tending to cause gradual destruction.', 'The barrier helped repulse the corrosive seawater.'],
+      'curtail . . extraneous': ['Reduce in extent / irrelevant or unrelated.', 'We must curtail extraneous expenses to stay on budget.'],
+      'deface . . deleterious': ['Spoil the surface of / causing harm or damage.', 'Graffiti can deface historic monuments with deleterious effects.'],
+      'emulate . . opulent': ['Imitate / ostentatiously rich and luxurious.', 'Many tourists admire the opulent palaces of Vienna.'],
+      'refute . . quotidian': ['Prove wrong / occurring every day; ordinary.', 'He tried to refute the claim using quotidian examples.'],
+    };
+
+    const ACT10_QS = [
+      { q: '357. The ________ old man yelled angrily at Billy when he accidentally threw a baseball over the fence.', opts: ['(A) submissive', '(B) transient', '(C) rancorous', '(D) condescending', '(E) flabbergasted'], ans: 'C', exp: 'Rancorous means bitter or hateful.' },
+      { q: '358. I could see the look of growing ________ on the saleswoman’s face as she continued in her attempt to appease the irate customer.', opts: ['(A) exasperation', '(B) accommodation', '(C) duplicitous', '(D) forbearance', '(E) commendation'], ans: 'A', exp: 'Exasperation means irritation or frustration.' },
+      { q: '359. I tuned in to the debate to learn more about the candidate’s economic policies, but he kept ________ with stories about his family and upbringing.', opts: ['(A) innovating', '(B) emulating', '(C) digressing', '(D) consigning', '(E) insinuating'], ans: 'C', exp: 'Digressing means straying from the main point.' },
+      { q: '360. Your ________ solution to the complicated problem between these freshman roommates was incredibly helpful.', opts: ['(A) sagacious', '(B) insatiable', '(C) cordial', '(D) bashful', '(E) primeval'], ans: 'A', exp: 'Sagacious means wise.' },
+      { q: '361. Everyone thinks I am to blame, but when I prove that Claire was the one who stole the cookies from the office refrigerator, I will be ________.', opts: ['(A) berated', '(B) censured', '(C) reproached', '(D) quelled', '(E) vindicated'], ans: 'E', exp: 'Vindicated means freed from allegation.' },
+      { q: '362. Emily’s family is so wealthy and fashionable, no matter how much he may desire to be like them, there is no way Derek will be able to ________ their _______ lifestyle using his cashier’s salary.', opts: ['(A) repulse . . corrosive', '(B) curtail . . extraneous', '(C) deface . . deleterious', '(D) emulate . . opulent', '(E) refute . . quotidian'], ans: 'D', exp: 'Emulate means imitate; opulent means rich and lavish.' },
+    ];
+
+    function buildActivity10() {
+      const c = document.getElementById('act10-questions');
+      c.innerHTML = '';
+      ACT10_QS.forEach((item, i) => {
+        const optsHtml = item.opts
+          .map(o => {
+            const letter = o.charAt(1);
+            const word = o.slice(4).trim();
+            const info = ACT10_DICT[word] || ['Definition unavailable', ''];
+            return `
+              <div class="vocab-choice-wrap w-full p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700"
+                   onmouseenter="speakText('${word.replace(/\.\./g, 'and')}')">
+                <input type="radio" name="act10-q-${i}" value="${letter}" class="accent-blue-600" />
+                <span class="font-semibold text-sm text-slate-900 dark:text-amber-100">${o}</span>
+                <div class="vocab-tooltip p-3 rounded-xl bg-slate-900 text-white text-xs shadow-2xl border border-sky-400">
+                  <p class="font-bold text-sky-300 mb-1">${word}</p>
+                  <p class="mb-1"><strong>Def:</strong> ${info[0]}</p>
+                  <p class="italic text-slate-300">“${info[1]}”</p>
+                </div>
+              </div>`;
+          })
+          .join('');
+        c.innerHTML += `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+            <p class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white">${item.q}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optsHtml}</div>
+            <div id="act10-ans-${i}" class="hidden text-xs font-semibold"></div>
+          </div>`;
+      });
+    }
+    const checkActivity10 = () => checkMCQList(ACT10_QS, 'act10', 10, 'Great job using context clues and vocabulary definitions!');
+
+    // ---------- ACTIVITY 11 & 12: 20 SAT VOCABULARY WORDS ----------
+    const SAT_VOCAB = [
+      { word: 'baroque', def: 'Highly ornate and extravagant in style.', ex: 'The baroque cathedral in Vienna impressed every visitor with its gilded arches.', cloze: 'Tourists marveled at the ________ ceiling adorned with golden cherubs and intricate carvings.' },
+      { word: 'barrage', def: 'A concentrated outpouring of questions, criticism, or artillery.', ex: 'The mayor faced a barrage of questions from reporters.', cloze: 'After the announcement, the spokesperson faced a ________ of urgent questions from journalists.' },
+      { word: 'barrister', def: 'A lawyer entitled to practice as an advocate in higher courts.', ex: 'The barrister delivered a persuasive argument before the London judge.', cloze: 'In the historic courthouse, the experienced ________ presented compelling evidence to the jury.' },
+      { word: 'bastion', def: 'An institution, place, or person strongly defending particular principles.', ex: 'The library has long served as a bastion of free inquiry.', cloze: 'The ancient stone fortress stood as a ________ of freedom for the entire valley.' },
+      { word: 'bate', def: 'To reduce, restrain, or moderate (often breath or impatience).', ex: 'We watched the final penalty kick with bated breath.', cloze: 'The audience waited with ________ breath as the conductor raised her baton.' },
+      { word: 'bathos', def: 'An abrupt, comical shift from the serious or elevated to the trivial.', ex: 'The tragic speech fell into bathos when the speaker tripped on a rug.', cloze: 'The dramatic film slipped into ________ when the villain complained about a missing sock.' },
+      { word: 'batten', def: 'To thrive or prosper at the expense of others; or to fasten securely.', ex: 'The sailors hurried to batten down the hatches before the storm.', cloze: 'Before the gale struck the harbor, the crew worked quickly to ________ down the cargo doors.' },
+      { word: 'bayou', def: 'A slow-moving, marshy outlet of a lake or river.', ex: 'Cypress trees lined the tranquil bayou at dawn.', cloze: 'Herons glided quietly over the misty, slow-moving ________.' },
+      { word: 'beatific', def: 'Feeling or expressing blissful happiness.', ex: 'She wore a beatific smile as she listened to the symphony.', cloze: 'The painter captured a ________ expression of pure serenity on the traveler’s face.' },
+      { word: 'beatitude', def: 'Supreme blessedness or happiness.', ex: 'Walking through the quiet Alps brought him a sense of beatitude.', cloze: 'Watching the sunrise over the quiet fjord filled her with quiet ________.' },
+      { word: 'bedizen', def: 'To dress up or decorate in a showy or gaudy manner.', ex: 'The parade floats were bedizened with bright ribbons.', cloze: 'They chose to ________ the hall with overly flashy banners and glittering beads.' },
+      { word: 'bedlam', def: 'A scene of uproar and confusion.', ex: 'When the fire alarm rang, the hallway turned into bedlam.', cloze: 'The train station descended into ________ when three major lines were delayed at once.' },
+      { word: 'beguile', def: 'To charm or enchant someone, sometimes deceptively.', ex: 'The violinist’s melody seemed to beguile the entire square.', cloze: 'The charismatic storyteller tried to ________ the crowd with tales of hidden treasure.' },
+      { word: 'behemoth', def: 'Something enormous, especially a large and powerful organization.', ex: 'The tech company grew into a global behemoth.', cloze: 'The new cruise ship was a floating ________ towering over every vessel in port.' },
+      { word: 'behoof', def: 'Benefit or advantage (formal).', ex: 'The museum preserved the archive for the behoof of future scholars.', cloze: 'The royal library was opened for the ________ of students across the kingdom.' },
+      { word: 'belabor', def: 'To argue or elaborate in excessive detail.', ex: 'There is no need to belabor a point everyone already agrees on.', cloze: 'Please don’t ________ the minor typo; the main argument is already crystal clear.' },
+      { word: 'beleaguer', def: 'To beset with difficulties; to lay siege to.', ex: 'Heavy snow continued to beleaguer the mountain pass.', cloze: 'Constant delays and budget cuts continued to ________ the ambitious bridge project.' },
+      { word: 'belie', def: 'To fail to give a true impression of something; to contradict.', ex: 'Her calm voice seemed to belie her intense nervousness.', cloze: 'His relaxed smile seemed to ________ the anxiety he felt before the final exam.' },
+      { word: 'bellicose', def: 'Demonstrating aggression and willingness to fight.', ex: 'The senator’s bellicose remarks alarmed neighboring countries.', cloze: 'The diplomat hoped to avoid a ________ response that could escalate tensions.' },
+      { word: 'belligerent', def: 'Hostile and aggressive; engaged in conflict.', ex: 'A belligerent tone rarely leads to productive negotiations.', cloze: 'The referee stepped in quickly when the two players grew ________.' },
+    ];
+
+    function buildActivity11() {
+      const wb = document.getElementById('act11-wordbank');
+      wb.innerHTML = SAT_VOCAB.map(v =>
+        `<button type="button" onclick="speakText('${v.word}')" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 hover:border-blue-500 text-xs font-semibold text-slate-800 dark:text-slate-100 shadow-sm transition">
+          🔊 ${v.word}
+        </button>`
+      ).join('');
+
+      const c = document.getElementById('act11-questions');
+      c.innerHTML = '';
+      const allWords = SAT_VOCAB.map(v => v.word);
+      SAT_VOCAB.forEach((v, i) => {
+        const distractors = shuffleArray(allWords.filter(w => w !== v.word)).slice(0, 4);
+        const options = shuffleArray([v.word, ...distractors]);
+        const optHtml = options.map(w => `<option value="${w}">${w}</option>`).join('');
+        c.innerHTML += `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm sm:text-base flex flex-wrap items-center gap-2">
+            <span class="font-bold text-blue-700 dark:text-sky-400">${i + 1}.</span>
+            <span>${v.cloze.replace('________', `</span><select id="act11-sel-${i}" class="shiny-blue px-2.5 py-1 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 text-sm"><option value="">-- select --</option>${optHtml}</select><span>`)}</span>
+            <span id="act11-ans-${i}" class="hidden w-full text-xs font-semibold mt-1"></span>
+          </div>`;
+      });
+    }
+
+    function checkActivity11() {
+      if (state.checked[11]) return;
+      let earned = 0;
+      SAT_VOCAB.forEach((v, i) => {
+        const sel = document.getElementById(`act11-sel-${i}`);
+        const ans = document.getElementById(`act11-ans-${i}`);
+        sel.disabled = true;
+        ans.classList.remove('hidden');
+        if (sel.value === v.word) {
+          earned++;
+          sel.classList.add('border-emerald-500');
+          ans.className = 'w-full text-xs font-semibold text-emerald-700 dark:text-emerald-400';
+          ans.textContent = '✓ Correct!';
+        } else {
+          sel.classList.add('border-rose-500');
+          ans.className = 'w-full text-xs font-semibold text-rose-700 dark:text-rose-400';
+          ans.textContent = `✗ Correct word: ${v.word}`;
+        }
+      });
+      setActivityFeedback(11, earned, SAT_VOCAB.length, 'Excellent work mastering these 20 SAT vocabulary terms.');
+    }
+
+    function buildActivity12() {
+      const c = document.getElementById('act12-items');
+      c.innerHTML = '';
+      SAT_VOCAB.forEach((v, i) => {
+        c.innerHTML += `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-serif text-lg font-bold text-blue-800 dark:text-sky-300 capitalize">${i + 1}. ${v.word}</h4>
+              <button type="button" onclick="speakText('${v.word}')" class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 text-xs font-semibold">🔊</button>
+            </div>
+            <p class="text-xs text-slate-700 dark:text-slate-300"><strong>Definition:</strong> ${v.def}</p>
+            <p class="text-xs italic text-slate-600 dark:text-slate-400"><strong>Sample:</strong> “${v.ex}”</p>
+            <textarea id="act12-in-${i}" rows="2" placeholder="Write your own sentence using '${v.word}'..."
+              class="shiny-blue w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 text-sm"></textarea>
+          </div>`;
+      });
+    }
+
+    function checkActivity12() {
+      if (state.checked[12]) return;
+      let earned = 0;
+      SAT_VOCAB.forEach((v, i) => {
+        const el = document.getElementById(`act12-in-${i}`);
+        el.disabled = true;
+        const val = el.value.toLowerCase();
+        if (val.includes(v.word.slice(0, Math.min(4, v.word.length))) && val.trim().split(/\s+/).length >= 4) {
+          earned++;
+          el.classList.add('border-emerald-500');
+        } else {
+          el.classList.add('border-rose-500');
+        }
+      });
+      setActivityFeedback(12, earned, SAT_VOCAB.length, 'Sentences recorded for Mr. Rocha! Make sure every sentence uses the target word naturally.');
+    }
+
+    // ---------- RESULTS DASHBOARD & CHARTS ----------
+    function showResults() {
+      document.querySelectorAll('.section-panel').forEach(s => s.classList.add('hidden'));
+      document.getElementById('results-section').classList.remove('hidden');
+
+      const name = document.getElementById('student-name').value.trim() || 'Student';
+      const date = document.getElementById('student-date').value || 'Not selected';
+      document.getElementById('res-student-name').textContent = name;
+      document.getElementById('res-student-date').textContent = date;
+
+      let totalEarned = 0;
+      let totalPossible = 0;
+      let completedCount = 0;
+
+      const tbody = document.getElementById('res-table-body');
+      tbody.innerHTML = '';
+
+      const palette = ['#2563eb', '#7c3aed', '#0891b2', '#059669', '#d97706', '#db2777', '#4f46e5', '#0d9488', '#e11d48', '#ea580c', '#6366f1', '#16a34a'];
+
+      for (let i = 1; i <= 12; i++) {
+        const s = state.scores[i];
+        totalEarned += s.earned;
+        totalPossible += s.total;
+        if (state.checked[i]) completedCount++;
+        const pct = s.total ? Math.round((s.earned / s.total) * 100) : 0;
+        const barColor = palette[(i - 1) % palette.length];
+        tbody.innerHTML += `
+          <tr>
+            <td class="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">Act ${i}: ${s.label}</td>
+            <td class="px-4 py-3 text-slate-700 dark:text-slate-300">${s.earned} / ${s.total}</td>
+            <td class="px-4 py-3 font-semibold text-slate-900 dark:text-slate-100">${pct}%</td>
+            <td class="px-4 py-3 w-48">
+              <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full rounded-full" style="width:${pct}%; background-color:${barColor}"></div>
+              </div>
+            </td>
+          </tr>`;
+      }
+
+      const overallPct = totalPossible ? Math.round((totalEarned / totalPossible) * 100) : 0;
+      document.getElementById('res-overall-pct').textContent = `${overallPct}%`;
+      document.getElementById('res-overall-points').textContent = `${totalEarned} / ${totalPossible} points`;
+      document.getElementById('res-completed-count').textContent = `${completedCount} / 12`;
+
+      let grade = 'Keep Going!';
+      let msg = 'Review the recommendations below and complete any unchecked activities.';
+      if (overallPct >= 90) { grade = 'Outstanding!'; msg = 'Mastery-level work across the Present Perfect and SAT tasks.'; }
+      else if (overallPct >= 75) { grade = 'Great Job!'; msg = 'Strong command of the material with a few areas to polish.'; }
+      else if (overallPct >= 50) { grade = 'Good Progress!'; msg = 'Solid effort—focus on the targeted tips below to boost your score.'; }
+      document.getElementById('res-grade-label').textContent = grade;
+      document.getElementById('res-feedback-short').textContent = msg;
+
+      buildRecommendations(overallPct, completedCount);
+      renderCharts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildRecommendations(overallPct, completedCount) {
+      const recContainer = document.getElementById('res-recommendations');
+      const pctOf = id => {
+        const s = state.scores[id];
+        return s.total ? Math.round((s.earned / s.total) * 100) : 0;
+      };
+      const recs = [
+        { title: '1. Present Perfect Grammar', text: pctOf(4) < 75 ? 'Review affirmative, negative, and interrogative formulas in Activity 4, especially irregular past participles.' : 'Your Present Perfect accuracy is strong! Try combining it with "already," "yet," and "since" in longer essays.' },
+        { title: '2. Academic Writing (C1 Focus)', text: (pctOf(1) < 80 || pctOf(2) < 80) ? 'Aim to write at least 5 detailed sentences in Activities 1 and 2, incorporating C1 transitions like "furthermore" and "ultimately."' : 'Great consistency in your written summaries—keep experimenting with advanced academic connectors.' },
+        { title: '3. Listening Precision', text: pctOf(5) < 75 ? 'Replay the audio clips in Activity 5 and pay close attention to contractions such as "hasn\'t" and "haven\'t."' : 'Excellent ear for spoken English! Continue practicing dictation with natural-speed audio.' },
+        { title: '4. Dialogue & Pragmatics', text: pctOf(3) < 75 ? 'In Activity 3, read Person A’s verb tense and question words closely to match Person B’s response.' : 'You handled the B2 conversational flow smoothly and logically.' },
+        { title: '5. Reading Comprehension', text: (pctOf(7) < 75 || pctOf(9) < 75) ? 'Underline signal words in the reading passages and eliminate extreme answer choices on SAT questions.' : 'Strong inference and main-idea skills across both the email and SAT reading passages.' },
+        { title: '6. Sentence Syntax', text: pctOf(8) < 75 ? 'Use the audio button in Activity 8 to hear natural subject + have/has + adverb + past participle word order.' : 'You demonstrated strong command of complex SAT-level sentence structures.' },
+        { title: '7. SAT Vocabulary Mastery', text: (pctOf(11) < 75 || pctOf(12) < 75) ? 'Create flashcards for the 20 "B" SAT words (baroque through belligerent) and practice pronouncing each aloud.' : 'Impressive vocabulary retention! Keep applying these words in original sentences.' },
+        { title: '8. Completion Strategy', text: completedCount < 12 ? `You have checked ${completedCount}/12 activities. Complete the remaining sections and re-submit to see your full score.` : 'You completed all 12 activities—review your printed report and celebrate your steady progress!' },
+      ];
+      recContainer.innerHTML = recs.map((r, i) => `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border-l-4 border-blue-600 dark:border-sky-400">
+          <p class="font-bold text-sm text-slate-900 dark:text-white mb-1">${r.title}</p>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${r.text}</p>
+        </div>`).join('');
+    }
+
+    function renderCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#e2e8f0' : '#1e293b';
+      const gridColor = isDark ? 'rgba(148,163,184,0.2)' : 'rgba(15,23,42,0.1)';
+
+      const labels = [];
+      const dataPct = [];
+      let totalEarned = 0;
+      let totalPossible = 0;
+
+      for (let i = 1; i <= 12; i++) {
+        const s = state.scores[i];
+        labels.push(`A${i}`);
+        dataPct.push(s.total ? Math.round((s.earned / s.total) * 100) : 0);
+        totalEarned += s.earned;
+        totalPossible += s.total;
+      }
+
+      if (state.barChartInstance) state.barChartInstance.destroy();
+      const ctxBar = document.getElementById('barChart').getContext('2d');
+      state.barChartInstance = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Score (%)',
+            data: dataPct,
+            backgroundColor: [
+              '#3b82f6', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#ec4899',
+              '#6366f1', '#14b8a6', '#f43f5e', '#f97316', '#0ea5e9', '#22c55e'
+            ],
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 100, ticks: { color: textColor }, grid: { color: gridColor } },
+            x: { ticks: { color: textColor }, grid: { display: false } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      if (state.doughnutChartInstance) state.doughnutChartInstance.destroy();
+      const ctxDough = document.getElementById('doughnutChart').getContext('2d');
+      state.doughnutChartInstance = new Chart(ctxDough, {
+        type: 'doughnut',
+        data: {
+          labels: ['Earned Points', 'Remaining / Missed'],
+          datasets: [{
+            data: [totalEarned, Math.max(0, totalPossible - totalEarned)],
+            backgroundColor: ['#10b981', '#f43f5e'],
+            borderWidth: 2,
+            borderColor: isDark ? '#0f172a' : '#ffffff',
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: textColor } }
+          }
+        }
+      });
+    }
+
+    function printResults() {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      window.print();
+    }
+
+    // ---------- INITIALIZE ON LOAD ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      buildQuickNav();
+      buildSentenceInputs('act1-inputs', 'act1');
+      buildSentenceInputs('act2-inputs', 'act2');
+      buildActivity3();
+      buildActivity4();
+      buildActivity5();
+      initPuzzle();
+      buildMCQList('act7-questions', ACT7_QS, 'act7');
+      buildActivity8();
+      buildMCQList('act9-questions', ACT9_QS, 'act9');
+      buildActivity10();
+      buildActivity11();
+      buildActivity12();
+      updateProgressBar();
+    });
+  </script>
+</body>
+</html>
